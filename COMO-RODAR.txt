@@ -1,0 +1,52 @@
+MINI TEXT-TO-SQL – COMO RODAR EM QUALQUER COMPUTADOR
+(Protótipo da apresentação de Spec-Driven Development, INF2390, PUC-Rio)
+
+O programa roda no seu próprio computador e abre no navegador.
+Funciona em Windows, Mac e Linux. Não custa nada.
+
+ANTES DE TUDO (uma vez só)
+1. Instale o Python 3.10 ou mais novo, se ainda não tiver:
+   - Windows: baixe em https://www.python.org/downloads/ e, na instalação,
+     MARQUE a caixa "Add python.exe to PATH".
+   - Mac: baixe no mesmo site e instale normalmente.
+   - Linux (Ubuntu/Mint): no terminal, rode  sudo apt install python3 python3-venv
+2. Crie sua chave gratuita do Gemini em https://aistudio.google.com/apikey
+   (entre com qualquer conta Google e clique em "Create API key").
+   Cada pessoa usa a sua própria chave. Não compartilhe a sua.
+   Sem chave o programa também abre, mas em "modo simulado",
+   que só responde às perguntas de exemplo.
+
+PARA ABRIR
+1. Extraia o arquivo .zip (botão direito > "Extrair tudo" ou "Extrair aqui").
+2. Entre na pasta mini-text2sql e siga o seu sistema:
+
+   WINDOWS
+   - Dê dois cliques em  iniciar.bat
+   - Se o Windows mostrar "O Windows protegeu o computador",
+     clique em "Mais informações" > "Executar assim mesmo".
+
+   MAC
+   - Abra o app Terminal, digite  cd  com um espaço, arraste a pasta
+     mini-text2sql para dentro da janela e aperte Enter.
+   - Digite  bash iniciar.sh  e aperte Enter.
+
+   LINUX
+   - Botão direito num espaço vazio da pasta > "Abrir no terminal".
+   - Digite  bash iniciar.sh  e aperte Enter.
+
+3. Na primeira vez ele instala o que precisa (1 a 2 minutos, precisa de internet)
+   e pede a chave do Gemini. Cole a chave e aperte Enter.
+4. O navegador abre sozinho. Se não abrir, digite no navegador:
+   http://127.0.0.1:8000
+
+PARA ENCERRAR
+- Volte à janela preta (terminal) e aperte Ctrl + C, ou feche a janela.
+- Para abrir de novo outro dia, repita só o passo 2. A chave fica salva.
+
+PROBLEMAS COMUNS
+- "Python não encontrado": instale o Python (veja acima) e tente de novo.
+  No Windows, se já instalou, reinstale marcando "Add python.exe to PATH".
+- "Cota gratuita acabou" ou "modelo sobrecarregado (503)": espere 1 ou 2 minutos.
+- Chave colada errada: apague o arquivo .env da pasta e abra de novo.
+
+Mais detalhes no arquivo LEIA-ME.md.

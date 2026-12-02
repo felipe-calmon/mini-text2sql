@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Text-to-SQL</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+  <div id="faixa-simulado" class="faixa" hidden>
+    MODO SIMULADO — sem chave de API, o sistema só responde às perguntas de exemplo, sem usar o LLM. Configure a chave gratuita do Gemini (veja o LEIA-ME.md).
+  </div>
+
+  <header class="topo">
+    <div>
+      <h1>Mini Text-to-SQL</h1>
+      <p class="sub">Perguntas em português sobre a loja de música Chinook, respondidas por um LLM · protótipo de Spec-Driven Development</p>
+    </div>
+    <span id="status" class="pilula">carregando…</span>
+  </header>
+
+  <nav class="abas" role="tablist">
+    <button class="aba ativa" data-aba="perguntar" role="tab">Perguntar</button>
+    <button class="aba" data-aba="avaliacao" role="tab">Avaliação</button>
+    <button class="aba" data-aba="especificacao" role="tab">Especificação</button>
+  </nav>
+
+  <main>
+    <!-- Aba Perguntar -->
+    <section id="aba-perguntar" class="painel">
+      <div class="grade">
+        <div>
+          <form id="form-pergunta" class="cartao">
+            <label for="pergunta" class="rotulo">Sua pergunta</label>
+            <textarea id="pergunta" rows="2" maxlength="500"
+              placeholder="Ex.: Quais são os 5 artistas com mais álbuns?"></textarea>
+            <div class="linha-botao">
+              <span id="contador" class="discreto">0/500</span>
+              <button type="submit" id="botao-perguntar">Perguntar</button>
+            </div>
+            <div class="exemplos">
+              <span class="discreto">Experimente:</span>
+              <div id="exemplos"></div>
+            </div>
+          </form>
+
+          <div id="resposta" class="cartao" hidden></div>
+        </div>
+
+        <aside class="cartao lateral">
+          <h2>Tabelas do banco</h2>
+          <p class="discreto">Clique para ver as colunas.</p>
+          <div id="esquema"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Aba Avaliação -->
+    <section id="aba-avaliacao" class="painel" hidden>
+      <div class="cartao">
+        <div class="linha-botao">
+          <div>
+            <h2>Avaliação com o gabarito</h2>
+            <p class="discreto">Roda as 20 perguntas de referência e compara o resultado de cada consulta com o SQL correto. Com a cota gratuita do Gemini, leva de 3 a 5 minutos.</p>
+          </div>
+          <button id="botao-avaliar">Rodar avaliação</button>
+        </div>
+        <p id="aviso-avaliacao" class="alerta" hidden>
+          Modo simulado: o sistema está usando as respostas do próprio gabarito, então estes números não representam o desempenho do LLM.
+        </p>
+        <div id="resumo" class="resumo" hidden></div>
+        <div class="tabela-rolagem">
+          <table id="tabela-avaliacao" class="tabela">
+            <thead><tr><th>#</th><th>Categoria</th><th>Pergunta</th><th>Esperado</th><th>Obtido</th><th>Resultado</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aba Especificação -->
+    <section id="aba-especificacao" class="painel" hidden>
+      <div class="cartao">
+        <p class="discreto">Os artefatos de SDD que guiaram a construção deste protótipo, no formato do GitHub Spec Kit.</p>
+        <div class="subabas">
+          <button class="subaba ativa" data-doc="constituicao">Constituição</button>
+          <button class="subaba" data-doc="especificacao">Especificação</button>
+          <button class="subaba" data-doc="plano">Plano</button>
+          <button class="subaba" data-doc="tarefas">Tarefas</button>
+        </div>
+        <article id="documento" class="md"></article>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
