@@ -109,3 +109,18 @@ def test_modelo_de_outro_provedor_e_ignorado(monkeypatch):
     monkeypatch.delenv("PROVEDOR", raising=False)
     monkeypatch.setenv("MODELO", "claude-sonnet-5-5")
     assert llm.modelo() == "gemini-flash-latest"
+
+
+def test_modelo_sobrecarregado_usa_modelo_reserva():
+    chamadas = []
+    sobrecarga = {"error": {"code": 503, "message": "The model is overloaded.", "status": "UNAVAILABLE"}}
+    ok = _resposta_gemini('{"tipo": "sql", "sql": "SELECT 1", "explicacao": "x"}')
+    g = _gerador([(503, sobrecarga), (503, sobrecarga), (200, ok)], chamadas)
+    assert g.gerar("quantos artistas?").tipo == "sql"
+    assert "gemini-flash-lite-latest" in chamadas[-1].url.path
+
+
+def test_erro_5xx_mostra_detalhe():
+    sobrecarga = {"error": {"code": 503, "message": "The model is overloaded.", "status": "UNAVAILABLE"}}
+    with pytest.raises(FalhaLLM, match="503: The model is overloaded"):
+        _gerador([(503, sobrecarga)] * 6).gerar("oi")

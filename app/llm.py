@@ -180,17 +180,19 @@ class GeradorGemini:
         self._cliente = httpx.Client(timeout=60, transport=transporte)
         self._dormir = dormir
 
+    MODELOS_RESERVA = ("gemini-flash-lite-latest", "gemini-2.5-flash")
+
     def _modelo(self):
         escolhido = os.getenv("MODELO", "").strip()
         return escolhido if escolhido.startswith("gemini") else MODELO_PADRAO["gemini"]
 
-    def gerar(self, pergunta: str) -> RespostaLLM:
-        corpo = {
-            "systemInstruction": {"parts": [{"text": SISTEMA}]},
-            "contents": [{"role": "user", "parts": [{"text": f"Pergunta: {pergunta}"}]}],
-            "generationConfig": {"responseMimeType": "application/json"},
-        }
-        url = self.URL.format(modelo=self._modelo())
+    def _modelos(self):
+        lista = [self._modelo()]
+        lista += [m for m in self.MODELOS_RESERVA if m not in lista]
+        return lista
+
+    def _chamar(self, modelo, corpo):
+        url = self.URL.format(modelo=modelo)
         for tentativa in range(len(self.ESPERAS_COTA) + 1):
             try:
                 r = self._cliente.post(url, json=corpo, headers={"x-goog-api-key": self._chave})
@@ -199,7 +201,26 @@ class GeradorGemini:
             if r.status_code == 429 and tentativa < len(self.ESPERAS_COTA):
                 self._dormir(self.ESPERAS_COTA[tentativa])
                 continue
-            break
+            return r
+        return r
+
+    def gerar(self, pergunta: str) -> RespostaLLM:
+        corpo = {
+            "systemInstruction": {"parts": [{"text": SISTEMA}]},
+            "contents": [{"role": "user", "parts": [{"text": f"Pergunta: {pergunta}"}]}],
+            "generationConfig": {"responseMimeType": "application/json"},
+        }
+        # Versão online: se o modelo estiver sobrecarregado (5xx) ou não existir (404),
+        # tenta de novo e depois passa para um modelo reserva.
+        r = None
+        for modelo in self._modelos():
+            r = self._chamar(modelo, corpo)
+            if r.status_code >= 500:
+                self._dormir(2)
+                r = self._chamar(modelo, corpo)
+            if r.status_code < 500 and r.status_code != 404:
+                break
+            self._ultimo_erro = r
 
         if r.status_code != 200:
             raise FalhaLLM(self._mensagem_de_erro(r))
@@ -229,7 +250,8 @@ class GeradorGemini:
         if r.status_code == 404:
             return f"O modelo '{self._modelo()}' não foi encontrado. Confira MODELO no .env."
         if r.status_code >= 500:
-            return "O Gemini está instável agora. Tente de novo em alguns segundos."
+            return (f"O Gemini está instável agora (erro {r.status_code}: {detalhe or 'sem detalhe'}). "
+                    "Tente de novo em alguns segundos.")
         return f"A API do Gemini devolveu um erro ({r.status_code}): {detalhe}"
 
 
